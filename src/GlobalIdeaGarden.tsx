@@ -2,7 +2,7 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {useLiveQuery} from 'dexie-react-hooks';
 import {GitBranch,Network,Plus,RotateCcw,Trash2,Undo2} from 'lucide-react';
 import {db,now,type GlobalIdea} from './data';
-import {addGlobalIdea,archiveIdeaTree,restoreIdeaTree,moveGlobalIdea,linkGlobalIdeas} from './researchData';
+import {addGlobalIdea,archiveIdeaTree,restoreIdeaTree,moveGlobalIdea,linkGlobalIdeas,listGlobalIdeas} from './researchData';
 import {registerEditorFlusher,trackEditorWrite} from './saveBarrier';
 import {Button,Empty,Header} from './UI';
 import {guardedProjectWrite} from './projectLease';
@@ -65,7 +65,7 @@ function IdeaFields({node}:{node:GlobalIdea}){
  </div>;
 }
 export default function GlobalIdeaGarden(){
- const all=useLiveQuery(()=>db.globalIdeas.orderBy('createdAt').toArray(),[],[]);
+ const all=useLiveQuery(listGlobalIdeas,[],[]);
  const links=useLiveQuery(()=>db.globalIdeaLinks.toArray(),[],[]);
  const projects=useLiveQuery(()=>db.projects.toArray(),[],[]);
  const [targetProject,setTargetProject]=useState('');

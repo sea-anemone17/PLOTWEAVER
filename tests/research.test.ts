@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import {beforeEach,afterAll,describe,expect,it} from 'vitest';
 import {db,createProject,emptyDocument,makeBackup,restoreBackup} from '../src/data';
 import {
- addGlobalIdea,moveGlobalIdea,archiveIdeaTree,restoreIdeaTree,linkGlobalIdeas,
+ addGlobalIdea,moveGlobalIdea,archiveIdeaTree,restoreIdeaTree,linkGlobalIdeas,listGlobalIdeas,
  createKnowledge,createTheme,addThemeCard,saveThemeRevision,
  pinThemeRevision,switchPinnedRevision,addThemeRelation,
  makeResearchBackup,importResearchBackup,validateResearchBackup
@@ -16,6 +16,13 @@ async function project(){
 }
 
 describe('global idea garden',()=>{
+ it('loads ideas in creation order from the existing IndexedDB schema',async()=>{
+  const first=await addGlobalIdea(null,'처음');
+  const second=await addGlobalIdea(null,'다음');
+  await db.globalIdeas.update(first.id,{createdAt:100,updatedAt:900});
+  await db.globalIdeas.update(second.id,{createdAt:200,updatedAt:300});
+  expect((await listGlobalIdeas()).map(idea=>idea.id)).toEqual([first.id,second.id]);
+ });
  it('moves nodes without changing IDs and rejects parent cycles',async()=>{
   const root=await addGlobalIdea(null,'핵심 소재');
   const child=await addGlobalIdea(root.id,'갈등');

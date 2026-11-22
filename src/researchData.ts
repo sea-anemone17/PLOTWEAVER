@@ -3,6 +3,11 @@ import type {JSONContent} from '@tiptap/react';
 import {flushProjectEdits} from './saveBarrier';
 import {guardedProjectWrite} from './projectLease';
 
+// createdAt is not an IndexedDB index on globalIdeas; sort after reading the table.
+export async function listGlobalIdeas(){
+ return (await db.globalIdeas.toArray()).sort((a,b)=>a.createdAt-b.createdAt||a.id.localeCompare(b.id));
+}
+
 export async function addGlobalIdea(parentId:string|null=null,title='새 아이디어'){
  const existing=parentId?await db.globalIdeas.get(parentId):null;
  if(parentId&&(!existing||existing.deletedAt))throw Error('상위 아이디어를 찾을 수 없습니다.');
